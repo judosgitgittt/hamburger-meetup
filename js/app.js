@@ -157,10 +157,8 @@
     const r = b.rec[me.id + '|' + t], s = eff(me.id, t);
     let h = '<div class="t">' + md(t) + ' ' + DOW[dow(t)] + ' · 10:10까지 출석, 10:30까지 지각</div>';
     if (r && (r.status === 'p' || r.status === 'l')) h += '<div class="big jua">' + (r.checked_at ? r.checked_at + ' ' : '') + (r.status === 'p' ? '출석 완료! 오늘도 집중해봐요' : '지각이지만 왔어요! 땀 좀 닦고') + '</div>';
-    else {
-      h += '<div class="big jua">' + (r && r.status === 'a' ? '오늘은 결석으로 표시했어요' : s === 'a' ? '10:30이 지났어요' : '안녕하세요, ' + esc(me.name) + '!') + '</div><div class="btns"><button class="go jua" id="inGo"><i class="ti ti-book"></i> 왔어요</button>' +
-        (r && r.status === 'a' ? '<button class="skip" id="undo">취소</button>' : '<button class="skip" id="outGo"><i class="ti ti-bed"></i> 오늘은 못 가요</button>') + '</div>';
-    }
+    else if (s === 'a') h += '<div class="big jua">' + (r && r.checked_at ? r.checked_at + ' · ' : '') + '오늘은 결석이에요. 다음에 만나요</div>';
+    else h += '<div class="big jua">안녕하세요, ' + esc(me.name) + '!</div><div class="btns"><button class="go jua" id="inGo"><i class="ti ti-book"></i> 왔어요</button></div>';
     el.innerHTML = h;
     if ($('#inGo')) $('#inGo').onclick = async () => {
       const res = await Api.checkIn(me);
@@ -168,8 +166,6 @@
       toast(res.status === 'p' ? res.time + ' 출석!' : res.status === 'l' ? res.time + ' 지각이에요' : res.time + ', 10:30이 지나서 결석이에요');
       st.sel = t; refresh();
     };
-    if ($('#outGo')) $('#outGo').onclick = () => { if (confirm('오늘 결석으로 표시할까요?')) act(Api.setStatus(me, me.id, t, 'a'), '결석으로 표시했어요'); };
-    if ($('#undo')) $('#undo').onclick = () => act(Api.setStatus(me, me.id, t, null), '결석 표시를 지웠어요');
   }
 
   function openCard(mid) { st.open = mid; render(); setTimeout(() => $('#card').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }
