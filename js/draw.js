@@ -99,7 +99,7 @@
     return o;
   }
 
-  // members: [{id,name,ingredient,color,ink}], statusOf(member) -> 'p','l','a','h','H',''
+  // members: [{id,name,ingredient,color,ink}], statusOf(member) -> 'p','l','a','H',''
   function scene(members, statusOf, signLine, holiday) {
     let o = backdrop(signLine);
     if (holiday) {
@@ -117,7 +117,7 @@
       else {
         o += chair(x, y, sit);
         if (sit) o += face(m, x, y, s === 'l');
-        else o += '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="12" fill="#993C1D">' + (s === 'h' ? '면제' : s === 'H' ? '휴무' : '?') + '</text>';
+        else o += '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="12" fill="#993C1D">' + (s === 'H' ? '휴무' : '?') + '</text>';
       }
       o += '<rect x="' + (x - 36) + '" y="' + (y + 30) + '" width="72" height="17" rx="8.5" fill="#FFFFFF" stroke="' + m.ink + '" stroke-width="1.2"/>' +
         '<text x="' + x + '" y="' + (y + 42) + '" text-anchor="middle" font-size="11" fill="' + m.ink + '">' + esc(m.name) + ' · ' + m.ingredient + '</text></g>';
