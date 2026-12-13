@@ -59,6 +59,12 @@
     });
     return { pass, due, lines, mark };
   }
+  // 테이블 자리 순서: 왼쪽 위, 가운데 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래
+  function seated() {
+    const order = (window.CONFIG && CONFIG.SEAT_ORDER) || [];
+    const ms = st.b.members.slice();
+    return ms.sort((a, b) => { const ia = order.indexOf(a.id), ib = order.indexOf(b.id); return (ia < 0 ? 99 + a.id : ia) - (ib < 0 ? 99 + b.id : ib); });
+  }
   function payOf(mid) { return st.b.pay[mid + '|' + st.ym + '-01'] || null; }
   function paidOK(mid, due) { const p = payOf(mid); return !!(p && p.paid && p.amount >= due); }
 
@@ -92,9 +98,9 @@
       const hol = b.hol.has(st.sel);
       const cnt = b.members.filter(mm => ['p', 'l'].includes(eff(mm.id, st.sel))).length;
       const sign = md(st.sel) + ' ' + DOW[dow(st.sel)] + ' · ' + (hol ? '오늘은 휴무' : st.sel > b.today ? '아직이에요' : cnt + '/5' + (cnt === 5 ? ' 완성!' : ''));
-      $('#scene').innerHTML = Draw.scene(b.members, mm => eff(mm.id, st.sel), sign, hol);
+      $('#scene').innerHTML = Draw.scene(seated(), mm => eff(mm.id, st.sel), sign, hol);
     } else {
-      $('#scene').innerHTML = Draw.scene(b.members, () => '', '이 달은 모임이 없어요', false);
+      $('#scene').innerHTML = Draw.scene(seated(), () => '', '이 달은 모임이 없어요', false);
     }
     $('#scene').querySelectorAll('.seat').forEach(g => {
       const go = () => openCard(+g.dataset.mid);
