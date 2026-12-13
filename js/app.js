@@ -7,11 +7,10 @@
     p: { bg: '#D85A30', bd: '#993C1D', fg: '#FFFFFF', t: '출석', ic: 'ti-book' },
     l: { bg: '#FAC775', bd: '#854F0B', fg: '#633806', t: '지각', ic: 'ti-run' },
     a: { bg: '#FCEBEB', bd: '#E24B4A', fg: '#A32D2D', t: '결석', ic: 'ti-bed' },
-    h: { bg: '#D3D1C7', bd: '#888780', fg: '#444441', t: '면제', ic: 'ti-beach' },
-    H: { bg: '#E6F1FB', bd: '#378ADD', fg: '#0C447C', t: '휴무', ic: 'ti-door-off' },
+    H: { bg: '#E6F1FB', bd: '#378ADD', fg: '#0C447C', t: '휴무', ic: 'ti-beach' },
     '': { bg: 'transparent', bd: '#C9BFAE', fg: '#5F5E5A', t: '', ic: '' }
   };
-  const CYCLE = ['', 'p', 'l', 'a', 'h'];
+  const CYCLE = ['', 'p', 'l', 'a'];
 
   const st = { ym: null, b: null, sel: null, open: null, me: load('hb_me') };
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -35,7 +34,7 @@
     const b = st.b;
     if (b.hol.has(day)) return 'H';
     const r = b.rec[mid + '|' + day];
-    if (r) return r.status;
+    if (r && ST[r.status]) return r.status;
     if (day < b.today) return 'a';
     if (day === b.today && b.now >= '10:30') return 'a';
     return '';
@@ -158,7 +157,6 @@
     const r = b.rec[me.id + '|' + t], s = eff(me.id, t);
     let h = '<div class="t">' + md(t) + ' ' + DOW[dow(t)] + ' · 10:10까지 출석, 10:30까지 지각</div>';
     if (r && (r.status === 'p' || r.status === 'l')) h += '<div class="big jua">' + (r.checked_at ? r.checked_at + ' ' : '') + (r.status === 'p' ? '출석 완료! 오늘도 집중해봐요' : '지각이지만 왔어요! 땀 좀 닦고') + '</div>';
-    else if (r && r.status === 'h') h += '<div class="big jua">오늘은 면제예요</div>';
     else {
       h += '<div class="big jua">' + (r && r.status === 'a' ? '오늘은 결석으로 표시했어요' : s === 'a' ? '10:30이 지났어요' : '안녕하세요, ' + esc(me.name) + '!') + '</div><div class="btns"><button class="go jua" id="inGo"><i class="ti ti-book"></i> 왔어요</button>' +
         (r && r.status === 'a' ? '<button class="skip" id="undo">취소</button>' : '<button class="skip" id="outGo"><i class="ti ti-bed"></i> 오늘은 못 가요</button>') + '</div>';
@@ -181,11 +179,11 @@
     if (st.open == null) { el.innerHTML = ''; return; }
     const mm = b.members.find(x => x.id === st.open); if (!mm) { el.innerHTML = ''; return; }
     const me = st.me, isAdmin = !!(me && me.is_admin), r = calc(mm.id), ok = paidOK(mm.id, r.due);
-    const leg = ['p', 'l', 'a', 'h', 'H'].map(k => '<span><b style="background:' + ST[k].bg + ';border-color:' + ST[k].bd + ';color:' + ST[k].fg + '"><i class="ti ' + ST[k].ic + '"></i></b>' + ST[k].t + '</span>').join('');
+    const leg = ['p', 'l', 'a', 'H'].map(k => '<span><b style="background:' + ST[k].bg + ';border-color:' + ST[k].bd + ';color:' + ST[k].fg + '"><i class="ti ' + ST[k].ic + '"></i></b>' + ST[k].t + '</span>').join('');
     el.innerHTML = '<div class="card" style="border-color:' + mm.ink + '">' +
       '<div class="hd"><span class="ttl jua" style="color:' + mm.ink + '">' + esc(mm.name) + '의 ' + Number(st.ym.slice(5)) + '월 카드 · ' + mm.ingredient + ' 담당</span><button id="cx" aria-label="닫기"><i class="ti ti-x"></i></button></div>' +
       '<div class="cal" id="cal"></div><div class="legend">' + leg + '</div>' +
-      (isAdmin ? '<p class="log" style="margin:6px 0 0">방장: 날짜를 누를 때마다 출석 → 지각 → 결석 → 면제 → 빈칸</p>' : '') +
+      (isAdmin ? '<p class="log" style="margin:6px 0 0">방장: 날짜를 누를 때마다 출석 → 지각 → 결석 → 빈칸</p>' : '') +
       '<div class="boxes"><div><div class="lbl">감튀 패스 ' + r.pass + '/3</div><div>' + Draw.fries(r.pass, 1) + '</div></div>' +
       '<div><div class="lbl">낼 돈</div><div class="amt jua" style="color:' + (r.due && !ok ? '#A32D2D' : '#444441') + '">' + won(r.due) + '</div>' +
       (r.due ? (isAdmin ? '<button class="mini' + (ok ? ' ok' : '') + '" id="pay">' + (ok ? '<i class="ti ti-check"></i> 냈음' : '냈음 체크') + '</button>' : '<span class="badge' + (ok ? ' ok' : '') + '">' + (ok ? '냈음' : '미납') + '</span>') : '') + '</div></div>' +
@@ -204,7 +202,7 @@
       btn.onclick = () => {
         st.sel = d;
         if (!isAdmin || b.hol.has(d)) { render(); return; }
-        const curS = rec ? rec.status : '';
+        const curS = rec && CYCLE.includes(rec.status) ? rec.status : '';
         const nxt = CYCLE[(CYCLE.indexOf(curS) + 1) % CYCLE.length];
         act(Api.setStatus(me, mm.id, d, nxt || null), null);
       };
