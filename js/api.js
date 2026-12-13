@@ -36,7 +36,7 @@
 
   // ───────── 체험 모드: Supabase 함수와 같은 규칙을 브라우저 안에서 흉내 ─────────
   function demo() {
-    const KEY = 'hb_demo_v3';
+    const KEY = 'hb_demo_v4';
     const seed = () => ({
       members: [
         { id: 1, name: '주도', ingredient: '상추', color: '#C0DD97', ink: '#27500A', is_admin: true, pin: '0000' },
@@ -50,7 +50,7 @@
         '2|2026-12-01': { status: 'p', checked_at: '10:05' }, '2|2026-12-03': { status: 'l', checked_at: '10:14' }, '2|2026-12-07': { status: 'a' }, '2|2026-12-08': { status: 'l', checked_at: '10:22' }, '2|2026-12-10': { status: 'p', checked_at: '10:00' },
         '3|2026-12-01': { status: 'a' }, '3|2026-12-03': { status: 'a' }, '3|2026-12-07': { status: 'p', checked_at: '10:09' }, '3|2026-12-10': { status: 'p', checked_at: '09:59' },
         '4|2026-12-01': { status: 'p', checked_at: '09:50' }, '4|2026-12-03': { status: 'p', checked_at: '10:03' }, '4|2026-12-07': { status: 'p', checked_at: '10:07' }, '4|2026-12-08': { status: 'a' }, '4|2026-12-10': { status: 'l', checked_at: '10:12' },
-        '5|2026-12-01': { status: 'l', checked_at: '10:11' }, '5|2026-12-03': { status: 'p', checked_at: '10:00' }, '5|2026-12-07': { status: 'h' }, '5|2026-12-08': { status: 'p', checked_at: '10:04' }, '5|2026-12-10': { status: 'a' }
+        '5|2026-12-01': { status: 'l', checked_at: '10:11' }, '5|2026-12-03': { status: 'p', checked_at: '10:00' }, '5|2026-12-07': { status: 'p', checked_at: '10:06' }, '5|2026-12-08': { status: 'p', checked_at: '10:04' }, '5|2026-12-10': { status: 'a' }
       },
       hol: ['2026-12-24', '2026-12-31'],
       pay: {}, fails: {}
