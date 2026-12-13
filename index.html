@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>햄버거 회동</title>
+  <meta name="theme-color" content="#D85A30">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="phone">
+    <header class="top">
+      <button class="nav" id="prev" aria-label="지난달"><i class="ti ti-chevron-left"></i></button>
+      <div class="month jua" id="month"></div>
+      <button class="nav" id="next" aria-label="다음 달"><i class="ti ti-chevron-right"></i></button>
+      <button class="me" id="meBtn"></button>
+    </header>
+    <div id="demo" class="demo" hidden>체험 모드예요. 기록은 이 브라우저에만 저장돼요. 비밀번호는 모두 0000, 주도가 방장이에요.</div>
+
+    <svg id="scene" viewBox="0 0 360 440" role="img" aria-label="오늘의 테이블"></svg>
+
+    <section id="today" class="today"></section>
+    <nav id="chips" class="chips" aria-label="모임 날짜"></nav>
+    <div id="admin" class="admin"></div>
+    <section id="rows" class="rows"></section>
+    <section id="jar"></section>
+    <section id="card"></section>
+    <section id="shelf" class="shelf"></section>
+    <footer class="foot">10:10 이후 지각 · 10:30 이후 결석 · 지각 2번 = 결석 1번<br>감튀 3봉지를 다 먹으면 결석 1번에 1,000원</footer>
+  </main>
+
+  <div id="modal" class="modal" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
