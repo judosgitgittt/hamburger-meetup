@@ -15,7 +15,7 @@
     '양파': [6, (y, on) => on
       ? [[152, 12], [172, 12], [190, 10]].map(([x, r]) => '<ellipse cx="' + x + '" cy="' + (y + 3) + '" rx="' + r + '" ry="3.5" fill="#FFFFFF" stroke="#7F77DD" stroke-width="1.8"/><ellipse cx="' + x + '" cy="' + (y + 3) + '" rx="' + (r / 2) + '" ry="1.6" fill="none" stroke="#AFA9EC" stroke-width="1.2"/>').join('')
       : '<rect x="141" y="' + y + '" width="58" height="6" rx="3"' + ghost + '/>'],
-    '상추': [7, (y, on) => '<path d="M134 ' + (y + 7) + ' q5 -9 11 -2 q5 -8 11 -1 q5 -8 11 -1 q5 -8 11 -1 q5 -8 11 -1 q5 -8 13 2 Z"' + (on ? ' fill="#97C459" stroke="#27500A" stroke-width="1.8"' : ghost) + '/>']
+    '상추': [7, (y, on) => '<path d="M137 ' + (y + 7) + ' q5.5 -9 11 0 q5.5 -9 11 0 q5.5 -9 11 0 q5.5 -9 11 0 q5.5 -9 11 0 q5.5 -9 11 0 q-33 4 -66 0 Z"' + (on ? ' fill="#97C459" stroke="#27500A" stroke-width="1.8"' : ghost) + '/>']
   };
 
   // onByIng: { '패티': true, ... }  좌표는 x 134~206, y 약 96~190
