@@ -88,6 +88,7 @@
         const n = seoulNow(), k = me.id + '|' + n.date;
         if (!isMeetDay(n.date)) return wait(fail('오늘은 모임이 없는 날이에요'));
         if (db.hol.includes(n.date)) return wait(fail('오늘은 휴무예요'));
+        if (n.time < '09:50') return wait(fail('아직 체크할 시간이 아니에요'));
         if (db.att[k] && ['p', 'l', 'h'].includes(db.att[k].status)) return wait(fail('오늘은 이미 체크했어요'));
         const s = n.time < '10:10' ? 'p' : n.time < '10:30' ? 'l' : 'a';
         db.att[k] = { status: s, checked_at: n.time }; save();
@@ -97,9 +98,7 @@
         const e = check(me.id, me.pin); if (e) return fail(e);
         if (!isMeetDay(day)) return wait(fail('모임이 있는 날이 아니에요'));
         if (!admin(me.id)) {
-          if (target !== me.id) return wait(fail('다른 사람 칸은 방장만 바꿀 수 있어요'));
-          if (day !== seoulNow().date) return wait(fail('지난 날짜는 방장만 고칠 수 있어요'));
-          if (status && status !== 'a') return wait(fail('출석은 왔어요 버튼으로 체크해주세요'));
+          return wait(fail('출석은 왔어요 버튼으로만 체크해요. 고칠 건 방장에게 말해주세요'));
         }
         const k = target + '|' + day;
         if (!status) delete db.att[k]; else db.att[k] = { status, checked_at: (db.att[k] || {}).checked_at };
