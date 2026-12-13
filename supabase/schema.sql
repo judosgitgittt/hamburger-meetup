@@ -112,7 +112,7 @@ begin
 end $$;
 
 -- ───────────── 왔어요 (본인, 오늘) ─────────────
--- 서버 시각으로 판정: 10:10 전 출석, 10:30 전 지각, 그 뒤 결석
+-- 서버 시각으로 판정: 9:50 전엔 체크 불가, 10:10 전 출석, 10:30 전 지각, 그 뒤 결석
 create or replace function check_in(p_id smallint, p_pin text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare err text; d date := _seoul_today(); t time := (now() at time zone 'Asia/Seoul')::time; s text; cur text;
@@ -121,6 +121,7 @@ begin
   if err is not null then return _fail(err); end if;
   if extract(isodow from d) not in (1,2,4) then return _fail('오늘은 모임이 없는 날이에요'); end if;
   if exists (select 1 from holidays where day = d) then return _fail('오늘은 휴무예요'); end if;
+  if t < time '09:50' then return _fail('아직 체크할 시간이 아니에요'); end if;
   select status into cur from attendance where member_id = p_id and day = d;
   if cur in ('p','l','h') then return _fail('오늘은 이미 체크했어요'); end if;
   s := case when t < time '10:10' then 'p' when t < time '10:30' then 'l' else 'a' end;
@@ -133,7 +134,7 @@ begin
 end $$;
 
 -- ───────────── 상태 바꾸기 ─────────────
--- 회원: 자기 칸, 오늘만, '결석' 또는 '지우기'만 가능 (출석은 왔어요 버튼으로)
+-- 회원: 직접 바꿀 수 없음 (왔어요 버튼으로만 체크)
 -- 방장: 누구든, 언제든, 무엇이든
 create or replace function set_status(p_id smallint, p_pin text, p_target smallint, p_day date, p_status text)
 returns jsonb
@@ -146,9 +147,7 @@ begin
   if extract(isodow from p_day) not in (1,2,4) then return _fail('모임이 있는 날이 아니에요'); end if;
   if p_status is not null and p_status not in ('p','l','a','h') then return _fail('알 수 없는 상태예요'); end if;
   if not adm then
-    if p_target <> p_id then return _fail('다른 사람 칸은 방장만 바꿀 수 있어요'); end if;
-    if p_day <> _seoul_today() then return _fail('지난 날짜는 방장만 고칠 수 있어요'); end if;
-    if p_status is not null and p_status <> 'a' then return _fail('출석은 왔어요 버튼으로 체크해주세요'); end if;
+    return _fail('출석은 왔어요 버튼으로만 체크해요. 고칠 건 방장에게 말해주세요');
   end if;
   if p_status is null then
     delete from attendance where member_id = p_target and day = p_day;
