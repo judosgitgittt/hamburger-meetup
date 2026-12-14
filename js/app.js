@@ -23,9 +23,11 @@
   const addMonth = (ym, k) => { let [y, m] = ym.split('-').map(Number); m += k; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + '-' + pad(m); };
   const won = n => n.toLocaleString('ko-KR') + '원';
 
+  // 모임 날: 날짜 바꾸기가 있으면 그걸 따르고, 없으면 월·화·목
+  const isMeet = s => (st.b.chg && s in st.b.chg) ? st.b.chg[s] : MEET.includes(dow(s));
   function days() {
     const [y, m] = st.ym.split('-').map(Number), out = [];
-    for (let d = 1; d <= lastDay(st.ym); d++) { const s = ds(y, m, d); if (MEET.includes(dow(s)) && s >= st.b.start) out.push(s); }
+    for (let d = 1; d <= lastDay(st.ym); d++) { const s = ds(y, m, d); if (isMeet(s) && s >= st.b.start) out.push(s); }
     return out;
   }
 
@@ -74,7 +76,7 @@
     try { raw = await Api.board(from, to); } catch (e) { toast(e.message || '불러오지 못했어요'); return; }
     const rec = {}; raw.attendance.forEach(a => rec[a.member_id + '|' + a.day] = a);
     const pay = {}; raw.payments.forEach(p => pay[p.member_id + '|' + p.month] = p);
-    st.b = { ...raw, rec, pay, hol: new Set(raw.holidays), members: raw.members.slice().sort((a, b) => a.id - b.id) };
+    st.b = { ...raw, rec, pay, hol: new Set(raw.holidays), chg: Object.fromEntries((raw.changes || []).map(c => [c.day, c.meets])), members: raw.members.slice().sort((a, b) => a.id - b.id) };
     const ds_ = days();
     if (!st.sel || !ds_.includes(st.sel)) {
       const past = ds_.filter(d => d <= st.b.today);
@@ -146,7 +148,7 @@
 
   function renderToday() {
     const b = st.b, me = st.me, el = $('#today'), t = b.today;
-    const todayMeet = MEET.includes(dow(t)) && t >= b.start;
+    const todayMeet = isMeet(t) && t >= b.start;
     const inMonth = t.slice(0, 7) === st.ym;
     if (!inMonth) { el.hidden = true; return; }
     el.hidden = false;
