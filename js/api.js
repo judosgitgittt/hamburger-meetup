@@ -5,7 +5,9 @@
     const p = Object.fromEntries(f.formatToParts(new Date()).map(x => [x.type, x.value]));
     return { date: p.year + '-' + p.month + '-' + p.day, time: (p.hour === '24' ? '00' : p.hour) + ':' + p.minute };
   }
-  function isMeetDay(s) { const [y, m, d] = s.split('-').map(Number); return [1, 2, 4].includes(new Date(Date.UTC(y, m - 1, d)).getUTCDay()); }
+  // 체험 모드용 날짜 바꾸기 (실제 장부는 Supabase 의 day_changes 표)
+  const DEMO_CHANGES = { '2026-12-15': false, '2026-12-16': true, '2026-12-17': false };
+  function isMeetDay(s) { if (s in DEMO_CHANGES) return DEMO_CHANGES[s]; const [y, m, d] = s.split('-').map(Number); return [1, 2, 4].includes(new Date(Date.UTC(y, m - 1, d)).getUTCDay()); }
 
   // ───────── Supabase ─────────
   function supa(c) {
@@ -78,6 +80,7 @@
           members: db.members.map(({ pin, ...m }) => m),
           attendance: Object.entries(db.att).map(([k, v]) => { const [id, day] = k.split('|'); return { member_id: +id, day, status: v.status, checked_at: v.checked_at || null }; }).filter(a => a.day >= from && a.day <= to),
           holidays: db.hol.filter(d => d >= from && d <= to),
+          changes: Object.entries(DEMO_CHANGES).filter(([d]) => d >= from && d <= to).map(([day, meets]) => ({ day, meets })),
           payments: Object.entries(db.pay).map(([k, v]) => { const [id, month] = k.split('|'); return { member_id: +id, month, paid: v.paid, amount: v.amount }; }),
           jar_total: Object.values(db.pay).filter(v => v.paid).reduce((s, v) => s + v.amount, 0)
         });
