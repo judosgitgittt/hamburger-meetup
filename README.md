@@ -39,6 +39,22 @@ Supabase → Project Settings → API 에서 두 값을 복사해 `js/config.js`
 저장소에 올린 뒤 Settings → Pages → Branch: main, 폴더: / (root) → Save.
 몇 분 뒤 `https://아이디.github.io/저장소이름/` 에서 열립니다.
 
+## 모임 날짜 바꾸기
+
+평소에는 월·화·목에 모입니다. 특정 날만 바꾸려면 Supabase SQL Editor 에서 실행하세요. 사이트는 고칠 필요 없습니다.
+
+```sql
+-- false: 그날 모임 빼기, true: 그날 모임 넣기
+insert into day_changes (day, meets) values
+  ('2026-12-15', false), ('2026-12-16', true)
+on conflict (day) do update set meets = excluded.meets;
+
+-- 되돌리기
+delete from day_changes where day = '2026-12-16';
+```
+
+그날 모임을 쉬기만 할 거라면 사이트에서 방장이 "휴무로 지정"을 누르면 됩니다.
+
 ## 체험 모드
 `js/config.js` 가 비어 있으면 체험 모드로 열립니다. 기록은 그 브라우저에만 저장되고, 비밀번호는 모두 `0000`, 주도가 방장입니다.
 
