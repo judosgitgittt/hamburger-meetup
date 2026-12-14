@@ -164,13 +164,15 @@
     else h += '<div class="big jua">안녕하세요, ' + esc(me.name) + '!</div><div class="btns"><a class="go dcgo jua" id="inGo" href="' + DC + '" target="_blank" rel="noopener"><i class="ti ti-brand-discord"></i> 디코 들어가며 출석</a></div>';
     if (!h.includes('id="inGo"')) h += dcLink();
     el.innerHTML = h;
-    // 링크는 그대로 열리고(디코 앱으로), 동시에 출석이 찍혀요
-    if ($('#inGo')) $('#inGo').onclick = async () => {
-      const res = await Api.checkIn(me);
-      if (!res.ok) return toast(res.error);
-      toast(res.status === 'p' ? res.time + ' 출석!' : res.status === 'l' ? res.time + ' 지각이에요' : res.time + ', 10:30이 지나서 결석이에요');
-      st.sel = t; refresh();
-    };
+    if ($('#inGo')) $('#inGo').onclick = () => checkInNow(me, t);
+  }
+
+  // 디코 링크는 그대로 열리고(앱으로), 동시에 서버 시각으로 출석이 찍혀요
+  async function checkInNow(me, t) {
+    const res = await Api.checkIn(me);
+    if (!res.ok) return toast(res.error);
+    toast(res.status === 'p' ? res.time + ' 출석!' : res.status === 'l' ? res.time + ' 지각이에요' : res.time + ', 10:30이 지나서 결석이에요');
+    st.sel = t; refresh();
   }
 
   function openCard(mid) { st.open = mid; render(); setTimeout(() => $('#card').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }
@@ -179,11 +181,12 @@
     const el = $('#card'), b = st.b;
     if (st.open == null) { el.innerHTML = ''; return; }
     const mm = b.members.find(x => x.id === st.open); if (!mm) { el.innerHTML = ''; return; }
-    const me = st.me, isAdmin = !!(me && me.is_admin), r = calc(mm.id), ok = paidOK(mm.id, r.due);
+    const me = st.me, isAdmin = !!(me && me.is_admin), mine = !!(me && me.id === mm.id), r = calc(mm.id), ok = paidOK(mm.id, r.due);
     const leg = ['p', 'l', 'a', 'H'].map(k => '<span><b style="background:' + ST[k].bg + ';border-color:' + ST[k].bd + ';color:' + ST[k].fg + '"><i class="ti ' + ST[k].ic + '"></i></b>' + ST[k].t + '</span>').join('');
     el.innerHTML = '<div class="card" style="border-color:' + mm.ink + '">' +
       '<div class="hd"><span class="ttl jua" style="color:' + mm.ink + '">' + esc(mm.name) + '의 ' + Number(st.ym.slice(5)) + '월 카드 · ' + mm.ingredient + ' 담당</span><button id="cx" aria-label="닫기"><i class="ti ti-x"></i></button></div>' +
       '<div class="cal" id="cal"></div><div class="legend">' + leg + '</div>' +
+      (mine && DC ? '<p class="log" style="margin:6px 0 0"><i class="ti ti-brand-discord"></i> ' + (isAdmin ? '오늘 날짜를 누르면 디스코드가 열리고 출석이 찍혀요' : '날짜를 누르면 디스코드가 열려요. 오늘 날짜는 출석도 같이 찍혀요') + '</p>' : '') +
       (isAdmin ? '<p class="log" style="margin:6px 0 0">방장: 날짜를 누를 때마다 출석 → 지각 → 결석 → 빈칸</p>' : '') +
       '<div class="boxes"><div><div class="lbl">감튀 패스 ' + r.pass + '/3</div><div>' + Draw.fries(r.pass, 1) + '</div></div>' +
       '<div><div class="lbl">낼 돈</div><div class="amt jua" style="color:' + (r.due && !ok ? '#A32D2D' : '#444441') + '">' + won(r.due) + '</div>' +
@@ -193,15 +196,22 @@
       '</div>';
     const cal = $('#cal');
     days().forEach(d => {
-      const s = eff(mm.id, d), t = ST[s], mk = r.mark[d], btn = document.createElement('button');
-      btn.className = 'day' + (isAdmin && !b.hol.has(d) ? '' : ' ro');
-      btn.style.cssText = 'background:' + t.bg + ';border:' + (mk ? '2.5px solid #E24B4A' : '1.5px ' + (s ? 'solid' : 'dashed') + ' ' + t.bd) + ';color:' + t.fg + (d === st.sel ? ';box-shadow:0 0 0 2px #444441' : '');
       const rec = b.rec[mm.id + '|' + d];
+      // 내 카드: 오늘 칸(아직 기록 없음)은 디코 + 출석, 방장이 아니면 나머지 칸도 디코만 열기
+      const canIn = mine && DC && d === b.today && !b.hol.has(d) && !rec;
+      const dcOnly = mine && DC && !isAdmin && !canIn;
+      const s = eff(mm.id, d), t = ST[s], mk = r.mark[d], btn = document.createElement(canIn || dcOnly ? 'a' : 'button');
+      if (canIn || dcOnly) { btn.href = DC; btn.target = '_blank'; btn.rel = 'noopener'; }
+      btn.className = 'day' + (canIn ? ' dcday' : '') + (isAdmin && !b.hol.has(d) || canIn || dcOnly ? '' : ' ro');
+      btn.style.cssText = 'background:' + t.bg + ';border:' + (mk ? '2.5px solid #E24B4A' : '1.5px ' + (s ? 'solid' : 'dashed') + ' ' + t.bd) + ';color:' + t.fg + (d === st.sel ? ';box-shadow:0 0 0 2px #444441' : '');
       btn.innerHTML = (s ? '<i class="ti ' + t.ic + '"></i><span>' + Number(d.slice(8)) + '일</span>' : '<span style="font-size:13px">' + Number(d.slice(8)) + '</span><span>' + DOW[dow(d)] + '</span>') + (mk ? '<span class="x2">×2</span>' : '');
       btn.title = md(d) + ' ' + (t.t || '기록 없음') + (rec && rec.checked_at ? ' · ' + rec.checked_at : '') + (isAuto(mm.id, d) ? ' · 체크 안 함' : '');
+      if (canIn) btn.title += ' · 누르면 디스코드 열고 출석';
       btn.setAttribute('aria-label', btn.title + (mk ? ', 결석 처리' : ''));
       btn.onclick = () => {
         st.sel = d;
+        if (canIn) { checkInNow(me, d); return; }
+        if (dcOnly) { render(); return; }
         if (!isAdmin || b.hol.has(d)) { render(); return; }
         const curS = rec && CYCLE.includes(rec.status) ? rec.status : '';
         const nxt = CYCLE[(CYCLE.indexOf(curS) + 1) % CYCLE.length];
