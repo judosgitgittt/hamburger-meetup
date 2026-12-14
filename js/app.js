@@ -141,6 +141,9 @@
     renderShelf(ds_);
   }
 
+  const DC = CONFIG.DISCORD_URL || '';
+  function dcLink() { return DC ? '<a class="dclink" href="' + DC + '" target="_blank" rel="noopener"><i class="ti ti-brand-discord"></i> 디스코드 들어가기</a>' : ''; }
+
   function renderToday() {
     const b = st.b, me = st.me, el = $('#today'), t = b.today;
     const todayMeet = MEET.includes(dow(t)) && t >= b.start;
@@ -149,17 +152,19 @@
     el.hidden = false;
     if (!todayMeet) {
       const next = days().find(d => d > t);
-      el.innerHTML = '<div class="t">오늘은 모임이 없는 날</div><div class="big jua">' + (next ? '다음 모임은 ' + md(next) + ' ' + DOW[dow(next)] + ' 10시' : '이번 달 모임은 끝났어요') + '</div>';
+      el.innerHTML = '<div class="t">오늘은 모임이 없는 날</div><div class="big jua">' + (next ? '다음 모임은 ' + md(next) + ' ' + DOW[dow(next)] + ' 10시' : '이번 달 모임은 끝났어요') + '</div>' + dcLink();
       return;
     }
-    if (b.hol.has(t)) { el.innerHTML = '<div class="t">' + md(t) + ' ' + DOW[dow(t)] + '</div><div class="big jua">오늘은 휴무예요. 푹 쉬어요</div>'; return; }
-    if (!me) { el.innerHTML = '<div class="t">' + md(t) + ' ' + DOW[dow(t)] + ' 10시 회동</div><div class="big jua">로그인하고 출석 체크하기</div><div class="btns"><button class="go jua" id="loginGo">로그인</button></div>'; $('#loginGo').onclick = openLogin; return; }
+    if (b.hol.has(t)) { el.innerHTML = '<div class="t">' + md(t) + ' ' + DOW[dow(t)] + '</div><div class="big jua">오늘은 휴무예요. 푹 쉬어요</div>' + dcLink(); return; }
+    if (!me) { el.innerHTML = '<div class="t">' + md(t) + ' ' + DOW[dow(t)] + ' 10시 회동</div><div class="big jua">로그인하고 출석 체크하기</div><div class="btns"><button class="go jua" id="loginGo">로그인</button></div>' + dcLink(); $('#loginGo').onclick = openLogin; return; }
     const r = b.rec[me.id + '|' + t], s = eff(me.id, t);
     let h = '<div class="t">' + md(t) + ' ' + DOW[dow(t)] + ' · 10:10까지 출석, 10:30까지 지각</div>';
     if (r && (r.status === 'p' || r.status === 'l')) h += '<div class="big jua">' + (r.checked_at ? r.checked_at + ' ' : '') + (r.status === 'p' ? '출석 완료! 오늘도 집중해봐요' : '지각이지만 왔어요! 땀 좀 닦고') + '</div>';
     else if (s === 'a') h += '<div class="big jua">' + (r && r.checked_at ? r.checked_at + ' · ' : '') + '오늘은 결석이에요. 다음에 만나요</div>';
-    else h += '<div class="big jua">안녕하세요, ' + esc(me.name) + '!</div><div class="btns"><button class="go jua" id="inGo"><i class="ti ti-book"></i> 왔어요</button></div>';
+    else h += '<div class="big jua">안녕하세요, ' + esc(me.name) + '!</div><div class="btns"><a class="go dcgo jua" id="inGo" href="' + DC + '" target="_blank" rel="noopener"><i class="ti ti-brand-discord"></i> 디코 들어가며 출석</a></div>';
+    if (!h.includes('id="inGo"')) h += dcLink();
     el.innerHTML = h;
+    // 링크는 그대로 열리고(디코 앱으로), 동시에 출석이 찍혀요
     if ($('#inGo')) $('#inGo').onclick = async () => {
       const res = await Api.checkIn(me);
       if (!res.ok) return toast(res.error);
