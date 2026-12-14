@@ -12,7 +12,7 @@
     const base = c.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/';
     async function rpc(fn, args) {
       try {
-        const r = await fetch(base + fn, {
+        const r = await fetch(base + fn, { keepalive: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: c.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + c.SUPABASE_ANON_KEY },
           body: JSON.stringify(args)
