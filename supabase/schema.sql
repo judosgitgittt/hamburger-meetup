@@ -33,6 +33,11 @@ create table if not exists holidays (
   created_at  timestamptz not null default now()
 );
 
+create table if not exists day_changes (
+  day   date primary key,
+  meets boolean not null              -- true: 이 날 모임 추가, false: 이 날 모임 없음
+);
+
 create table if not exists payments (
   member_id   smallint not null references members(id) on delete cascade,
   month       date not null,              -- 그 달 1일
@@ -46,8 +51,9 @@ alter table members    enable row level security;
 alter table attendance enable row level security;
 alter table holidays   enable row level security;
 alter table payments   enable row level security;
+alter table day_changes enable row level security;
 -- 정책(policy)을 하나도 만들지 않으므로 사이트에서 표를 직접 읽고 쓸 수 없습니다.
-revoke all on members, attendance, holidays, payments from anon, authenticated;
+revoke all on members, attendance, holidays, payments, day_changes from anon, authenticated;
 
 -- ───────────── 도우미 ─────────────
 create or replace function _seoul_today() returns date
@@ -78,6 +84,12 @@ end $$;
 create or replace function _fail(msg text) returns jsonb
 language sql immutable as $$ select jsonb_build_object('ok', false, 'error', msg) $$;
 
+-- 모임 날인지: 날짜 바꾸기(day_changes)가 있으면 그걸 따르고, 없으면 월·화·목
+create or replace function _is_meet(d date) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select meets from day_changes where day = d), extract(isodow from d) in (1,2,4))
+$$;
+
 -- ───────────── 읽기 (누구나) ─────────────
 create or replace function get_board(p_from date, p_to date) returns jsonb
 language sql stable security definer set search_path = public as $$
@@ -93,6 +105,8 @@ language sql stable security definer set search_path = public as $$
                   'checked_at', to_char(checked_at at time zone 'Asia/Seoul', 'HH24:MI'))), '[]'::jsonb)
                 from attendance where day between p_from and p_to),
     'holidays', (select coalesce(jsonb_agg(day), '[]'::jsonb) from holidays where day between p_from and p_to),
+    'changes', (select coalesce(jsonb_agg(jsonb_build_object('day', day, 'meets', meets)), '[]'::jsonb)
+                from day_changes where day between p_from and p_to),
     'payments', (select coalesce(jsonb_agg(jsonb_build_object(
                   'member_id', member_id, 'month', month, 'paid', paid, 'amount', amount)), '[]'::jsonb)
                 from payments where month between date_trunc('month', p_from)::date and p_to),
@@ -119,7 +133,7 @@ declare err text; d date := _seoul_today(); t time := (now() at time zone 'Asia/
 begin
   err := _check_pin(p_id, p_pin);
   if err is not null then return _fail(err); end if;
-  if extract(isodow from d) not in (1,2,4) then return _fail('오늘은 모임이 없는 날이에요'); end if;
+  if not _is_meet(d) then return _fail('오늘은 모임이 없는 날이에요'); end if;
   if exists (select 1 from holidays where day = d) then return _fail('오늘은 휴무예요'); end if;
   if t < time '09:50' then return _fail('아직 체크할 시간이 아니에요'); end if;
   select status into cur from attendance where member_id = p_id and day = d;
@@ -144,7 +158,7 @@ begin
   err := _check_pin(p_id, p_pin);
   if err is not null then return _fail(err); end if;
   select is_admin into adm from members where id = p_id;
-  if extract(isodow from p_day) not in (1,2,4) then return _fail('모임이 있는 날이 아니에요'); end if;
+  if not _is_meet(p_day) then return _fail('모임이 있는 날이 아니에요'); end if;
   if p_status is not null and p_status not in ('p','l','a','h') then return _fail('알 수 없는 상태예요'); end if;
   if not adm then
     return _fail('출석은 왔어요 버튼으로만 체크해요. 고칠 건 방장에게 말해주세요');
@@ -216,6 +230,7 @@ end $$;
 -- ───────────── 실행 권한 ─────────────
 revoke execute on function _check_pin(smallint, text) from public, anon, authenticated;
 revoke execute on function _fail(text) from public, anon, authenticated;
+revoke execute on function _is_meet(date) from public, anon, authenticated;
 grant execute on function get_board(date, date)                                   to anon, authenticated;
 grant execute on function login(smallint, text)                                   to anon, authenticated;
 grant execute on function check_in(smallint, text)                                to anon, authenticated;
@@ -236,3 +251,9 @@ on conflict (id) do nothing;
 
 -- 첫 비밀번호는 이 파일에 적지 마세요(저장소가 공개라서 보입니다).
 -- README 의 "첫 비밀번호 정하기"를 보고 SQL Editor 에서 따로 실행하세요.
+
+-- ───────────── 모임 날짜 바꾸기 ─────────────
+-- 2026-12 셋째 주: 15일(화)·17일(목) 빼고 16일(수) 추가
+insert into day_changes (day, meets) values
+  ('2026-12-15', false), ('2026-12-16', true), ('2026-12-17', false)
+on conflict (day) do update set meets = excluded.meets;
