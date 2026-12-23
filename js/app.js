@@ -2,7 +2,7 @@
   const $ = s => document.querySelector(s);
   const esc = Draw.esc;
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
-  const MEET = [1, 2, 4];
+  const MEET = [1, 3, 4];
   const ST = {
     p: { bg: '#D85A30', bd: '#993C1D', fg: '#FFFFFF', t: '출석', ic: 'ti-book' },
     l: { bg: '#FAC775', bd: '#854F0B', fg: '#633806', t: '지각', ic: 'ti-run' },
@@ -23,7 +23,7 @@
   const addMonth = (ym, k) => { let [y, m] = ym.split('-').map(Number); m += k; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + '-' + pad(m); };
   const won = n => n.toLocaleString('ko-KR') + '원';
 
-  // 모임 날: 날짜 바꾸기가 있으면 그걸 따르고, 없으면 월·화·목
+  // 모임 날: 날짜 바꾸기가 있으면 그걸 따르고, 없으면 월·수·목
   const isMeet = s => (st.b.chg && s in st.b.chg) ? st.b.chg[s] : MEET.includes(dow(s));
   function days() {
     const [y, m] = st.ym.split('-').map(Number), out = [];
