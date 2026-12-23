@@ -1,6 +1,6 @@
 # 햄버거 회동
 
-매주 월·화·목 10시 focusmate 출석판. 화면은 GitHub Pages, 장부는 Supabase.
+매주 월·수·목 10시 focusmate 출석판. 화면은 GitHub Pages, 장부는 Supabase.
 
 ## 규칙
 - 9:50~10:10 출석, 10:10 이후 지각, 10:30 이후 결석. 시간은 "왔어요"를 누른 순간의 서버 시각(서울)으로 판정합니다.
@@ -41,7 +41,7 @@ Supabase → Project Settings → API 에서 두 값을 복사해 `js/config.js`
 
 ## 모임 날짜 바꾸기
 
-평소에는 월·화·목에 모입니다. 특정 날만 바꾸려면 Supabase SQL Editor 에서 실행하세요. 사이트는 고칠 필요 없습니다.
+평소에는 월·수·목에 모입니다. 특정 날만 바꾸려면 Supabase SQL Editor 에서 실행하세요. 사이트는 고칠 필요 없습니다.
 
 ```sql
 -- false: 그날 모임 빼기, true: 그날 모임 넣기
