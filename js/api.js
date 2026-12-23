@@ -6,8 +6,8 @@
     return { date: p.year + '-' + p.month + '-' + p.day, time: (p.hour === '24' ? '00' : p.hour) + ':' + p.minute };
   }
   // 체험 모드용 날짜 바꾸기 (실제 장부는 Supabase 의 day_changes 표)
-  const DEMO_CHANGES = { '2026-12-15': false, '2026-12-16': true, '2026-12-17': false };
-  function isMeetDay(s) { if (s in DEMO_CHANGES) return DEMO_CHANGES[s]; const [y, m, d] = s.split('-').map(Number); return [1, 2, 4].includes(new Date(Date.UTC(y, m - 1, d)).getUTCDay()); }
+  const DEMO_CHANGES = { '2026-12-15': false, '2026-12-16': true, '2026-12-17': false, '2026-12-22': false, '2026-12-23': true };
+  function isMeetDay(s) { if (s in DEMO_CHANGES) return DEMO_CHANGES[s]; const [y, m, d] = s.split('-').map(Number); return [1, 3, 4].includes(new Date(Date.UTC(y, m - 1, d)).getUTCDay()); }
 
   // ───────── Supabase ─────────
   function supa(c) {
