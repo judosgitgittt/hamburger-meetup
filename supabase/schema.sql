@@ -84,10 +84,10 @@ end $$;
 create or replace function _fail(msg text) returns jsonb
 language sql immutable as $$ select jsonb_build_object('ok', false, 'error', msg) $$;
 
--- 모임 날인지: 날짜 바꾸기(day_changes)가 있으면 그걸 따르고, 없으면 월·화·목
+-- 모임 날인지: 날짜 바꾸기(day_changes)가 있으면 그걸 따르고, 없으면 월·수·목
 create or replace function _is_meet(d date) returns boolean
 language sql stable security definer set search_path = public as $$
-  select coalesce((select meets from day_changes where day = d), extract(isodow from d) in (1,2,4))
+  select coalesce((select meets from day_changes where day = d), extract(isodow from d) in (1,3,4))
 $$;
 
 -- ───────────── 읽기 (누구나) ─────────────
@@ -255,5 +255,6 @@ on conflict (id) do nothing;
 -- ───────────── 모임 날짜 바꾸기 ─────────────
 -- 2026-12 셋째 주: 15일(화)·17일(목) 빼고 16일(수) 추가
 insert into day_changes (day, meets) values
-  ('2026-12-15', false), ('2026-12-16', true), ('2026-12-17', false)
+  ('2026-12-15', false), ('2026-12-16', true), ('2026-12-17', false),
+  ('2026-12-22', false), ('2026-12-23', true)
 on conflict (day) do update set meets = excluded.meets;
